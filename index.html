@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MGSA Transformation Portfolio Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#1B3A5C;--blue:#2E75B6;--purple:#5C3A7A;--teal:#0D6E6E;
+  --text:#1A1A1A;--text2:#595959;--border:#CCCCCC;
+  --bg:#F8F9FA;--bg2:#F2F2F2;
+  --rf:#F4CCCC;--rt:#A61C00;
+  --of:#FCE4D6;--ot:#C55A11;
+  --af:#FFF3CD;--at:#9C6500;
+  --gf:#D9EAD3;--gt:#1E6B3C;
+  --bf:#D6E4F0;--bt:#1B3A5C;
+  --pf:#EDE4F5;--pt:#5C3A7A;
+}
+body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:var(--text);background:#fff}
+
+/* ── HEADER ── */
+.pg-hdr{background:var(--navy);display:flex;flex-direction:column}
+.hdr-top{display:flex;justify-content:space-between;align-items:center;padding:14px 24px 0}
+.hdr-org{font-size:11px;font-weight:700;color:rgba(255,255,255,.65);letter-spacing:.1em;text-transform:uppercase}
+.hdr-ref{font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.04em}
+.hdr-main{padding:12px 24px 0}
+.hdr-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.hdr-sub{font-size:13px;color:rgba(255,255,255,.65);margin-top:4px}
+
+/* ── PURE-CSS TABS ── */
+.tab-radios{display:none}
+.tab-bar{display:flex;padding:0 24px;gap:0;overflow-x:auto;margin-top:12px}
+.tab{padding:12px 20px;font-size:13px;font-weight:700;cursor:pointer;color:rgba(255,255,255,.5);border-bottom:3px solid transparent;white-space:nowrap;font-family:Arial,Helvetica,sans-serif;transition:color .15s,border-color .15s;user-select:none}
+.tab:hover{color:rgba(255,255,255,.85)}
+.panel{display:none;padding:24px}
+
+#t1:checked ~ .pg-hdr .tab[for="t1"],
+#t2:checked ~ .pg-hdr .tab[for="t2"],
+#t3:checked ~ .pg-hdr .tab[for="t3"],
+#t4:checked ~ .pg-hdr .tab[for="t4"],
+#t5:checked ~ .pg-hdr .tab[for="t5"],
+#t6:checked ~ .pg-hdr .tab[for="t6"],
+#t7:checked ~ .pg-hdr .tab[for="t7"]
+{color:#fff;border-bottom-color:rgba(255,255,255,.9)}
+
+#t1:checked ~ #p1,
+#t2:checked ~ #p2,
+#t3:checked ~ #p3,
+#t4:checked ~ #p4,
+#t5:checked ~ #p5,
+#t6:checked ~ #p6,
+#t7:checked ~ #p7
+{display:block}
+
+/* ── METRIC CARDS ── */
+.mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.mc{background:var(--bg);border:.5px solid var(--border);border-radius:6px;padding:14px 16px}
+.ml{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);margin-bottom:4px}
+.mv{font-size:24px;font-weight:700}
+.ms{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* ── SECTION TITLE ── */
+.st{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--navy);margin-bottom:10px}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:3px;white-space:nowrap}
+.bc{background:var(--rf);color:var(--rt)}
+.bh{background:var(--of);color:var(--ot)}
+.bm{background:var(--af);color:var(--at)}
+.bg{background:var(--gf);color:var(--gt)}
+.bp{background:var(--bf);color:var(--bt)}
+.bpu{background:var(--pf);color:var(--pt)}
+
+/* ── TABLES ── */
+.tw{overflow-x:auto;border:.5px solid var(--border);border-radius:6px;margin-bottom:16px}
+.tw.sh{max-height:460px;overflow-y:auto}
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt th{background:var(--navy);color:#fff;padding:9px 10px;font-weight:700;font-size:11px;text-align:left;position:sticky;top:0;z-index:2;white-space:nowrap;letter-spacing:.05em;text-transform:uppercase}
+.dt td{padding:8px 10px;border-bottom:.5px solid var(--border);vertical-align:top}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td{background:var(--bg2)}
+.dt td.ctr{text-align:center;vertical-align:middle}
+.dt td.num{text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle}
+.dt td.mid{vertical-align:middle}
+
+/* ── LAYOUT ── */
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.cg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.cb{background:var(--bg);border:.5px solid var(--border);border-radius:6px;padding:14px;margin-bottom:16px}
+.cb0{background:var(--bg);border:.5px solid var(--border);border-radius:6px;padding:14px;margin-bottom:0}
+
+/* ── CARDS ── */
+.card{background:#fff;border:.5px solid var(--border);border-left:4px solid;border-radius:6px;padding:12px 14px;margin-bottom:10px}
+.card:last-child{margin-bottom:0}
+.card-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.card-title{font-size:13px;font-weight:700;flex:1}
+.card-sub{font-size:12px;color:var(--text2);line-height:1.55}
+
+/* ── PROGRESS BARS ── */
+.cbar-wrap{margin-bottom:9px}
+.cbar-wrap:last-child{margin-bottom:0}
+.cbar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.cbar{height:12px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.cbar-fill{height:100%;border-radius:3px}
+
+/* ── STAT ROWS ── */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:.5px solid var(--border);font-size:12px}
+.stat-row:last-child{border-bottom:none}
+.stat-label{color:var(--text2);flex:1;padding-right:8px}
+.stat-val{font-weight:700;text-align:right;flex-shrink:0}
+
+/* ── NOTICES ── */
+.notice{border:.5px solid;border-radius:6px;padding:11px 13px;margin-bottom:10px;font-size:12px;line-height:1.6}
+.notice:last-child{margin-bottom:0}
+.notice-r{background:var(--rf);border-color:#E24B4A;color:var(--rt)}
+.notice-a{background:var(--of);border-color:#EF9F27;color:var(--ot)}
+.notice-g{background:var(--gf);border-color:#4CAF50;color:var(--gt)}
+.notice-b{background:var(--bf);border-color:var(--blue);color:var(--bt)}
+.notice-p{background:var(--pf);border-color:var(--purple);color:var(--pt)}
+
+/* ── RAG DOTS ── */
+.rag{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;flex-shrink:0}
+.rag-r{background:#E24B4A}
+.rag-a{background:#EF9F27}
+.rag-g{background:#4CAF50}
+.rag-b{background:#2E75B6}
+.rag-p{background:#5C3A7A}
+
+/* ── VALUE COLOURS ── */
+.v-g{color:var(--gt);font-weight:700}
+.v-a{color:var(--at);font-weight:700}
+.v-r{color:var(--rt);font-weight:700}
+.v-b{color:var(--bt);font-weight:700}
+
+/* ── FUNNEL ── */
+.funnel{display:flex;flex-direction:column;gap:6px}
+.funnel-tier{border-radius:4px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.funnel-label{font-size:12px;font-weight:700}
+.funnel-count{font-size:20px;font-weight:700}
+.funnel-sub{font-size:11px;opacity:.8}
+.ft-1{background:var(--rf);color:var(--rt)}
+.ft-2{background:var(--of);color:var(--ot)}
+.ft-3{background:var(--af);color:var(--at)}
+.ft-4{background:var(--gf);color:var(--gt)}
+.ft-5{background:var(--bf);color:var(--bt)}
+
+/* ── OWNER BLOCK ── */
+.owner-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.owner-card{background:#fff;border:.5px solid var(--border);border-radius:6px;border-top:3px solid;padding:11px 13px}
+.owner-tier{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text2);margin-bottom:4px}
+.owner-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.owner-role{font-size:11px;color:var(--text2);margin-bottom:6px}
+
+/* ── TIMELINE ── */
+.tl{position:relative;padding-left:22px}
+.tl::before{content:'';position:absolute;left:4px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:14px;padding-bottom:14px;border-bottom:.5px solid var(--border)}
+.tl-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.tl-dot{position:absolute;left:-18px;top:3px;width:12px;height:12px;border-radius:50%;border:2px solid #fff}
+.tl-time{font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.tl-actor{font-size:11px;color:var(--blue);font-weight:700;margin-bottom:2px}
+.tl-title{font-size:12px;font-weight:700;margin-bottom:2px}
+.tl-desc{font-size:12px;color:var(--text2);line-height:1.5}
+
+/* ── ESCALATION STATUS STRIP (base) ── */
+.esc-strip{background:#fff;border:.5px solid var(--border);border-radius:6px;overflow:hidden}
+.esc-hdr{display:grid;grid-template-columns:90px 100px 1fr 110px 90px 90px 90px;background:var(--navy);padding:8px 10px;gap:0}
+.esc-hdr span{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.esc-row{display:grid;grid-template-columns:90px 100px 1fr 110px 90px 90px 90px;padding:8px 10px;border-bottom:.5px solid var(--border);font-size:12px;align-items:start;gap:0}
+.esc-row:last-child{border-bottom:none}
+.esc-row:hover{background:var(--bg2)}
+.esc-ref{font-weight:700;color:var(--navy)}
+.esc-age{color:var(--text2);font-size:11px}
+.esc-desc{line-height:1.5;padding:0 8px}
+.esc-owner{font-weight:700;font-size:11px;padding-right:6px}
+.esc-stat{text-align:center}
+.esc-due{text-align:right;font-size:11px;color:var(--text2);padding-right:6px}
+.esc-pri{text-align:right}
+
+/* ── BREACH PILLS ── */
+.breach-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.breach-r{background:var(--rt);color:#fff}
+.breach-a{background:var(--ot);color:#fff}
+.breach-g{background:var(--gt);color:#fff}
+.breach-b{background:var(--blue);color:#fff}
+
+/* ── ACTION ROW ── */
+.act-row{display:flex;gap:10px;padding:9px 0;border-bottom:.5px solid var(--border);font-size:12px;align-items:flex-start}
+.act-row:last-child{border-bottom:none}
+.act-ref{min-width:72px;font-weight:700;flex-shrink:0;color:var(--navy)}
+.act-body{flex:1}
+.act-title{font-weight:700;margin-bottom:2px}
+.act-desc{color:var(--text2);line-height:1.5}
+.act-meta{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+
+/* ── RACI TABLE ── */
+.raci-g{background:var(--gf);color:var(--gt);font-weight:700;text-align:center;padding:6px;border:.5px solid var(--border);font-size:11px}
+.raci-b{background:var(--bf);color:var(--bt);font-weight:700;text-align:center;padding:6px;border:.5px solid var(--border);font-size:11px}
+.raci-a{background:var(--af);color:var(--at);font-weight:700;text-align:center;padding:6px;border:.5px solid var(--border);font-size:11px}
+.raci-n{background:var(--bg2);color:var(--text2);text-align:center;padding:6px;border:.5px solid var(--border);font-size:11px}
+.raci-hdr{background:var(--navy);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:8px 6px;border:.5px solid var(--border);letter-spacing:.04em;white-space:nowrap}
+.raci-lbl{background:var(--bg);font-size:12px;font-weight:700;padding:8px 10px;border:.5px solid var(--border);vertical-align:middle}
+.raci-table{width:100%;border-collapse:collapse}
+
+p.intro{font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6}
+
+/* ── PROGRAMME PORTFOLIO STRIP (9-col) ── */
+.prog-strip{background:#fff;border:.5px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.prog-hdr{display:grid;grid-template-columns:60px 180px 110px 80px 100px 80px 90px 80px 90px;background:var(--navy);padding:8px 10px;gap:0}
+.prog-hdr span{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.prog-row{display:grid;grid-template-columns:60px 180px 110px 80px 100px 80px 90px 80px 90px;padding:8px 10px;border-bottom:.5px solid var(--border);font-size:12px;align-items:center;gap:0}
+.prog-row:last-child{border-bottom:none}
+.prog-row:hover{background:var(--bg2)}
+.prog-id{font-weight:700;color:var(--navy);font-size:11px}
+.prog-name{font-weight:700;line-height:1.4}
+.prog-dir{font-size:11px;color:var(--text2)}
+.prog-num{text-align:right;font-variant-numeric:tabular-nums;padding-right:6px}
+.prog-ctr{text-align:center}
+
+/* ── MILESTONE STRIP (7-col) ── */
+.mil-strip{background:#fff;border:.5px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.mil-hdr{display:grid;grid-template-columns:80px 180px 1fr 90px 90px 90px 90px;background:var(--navy);padding:8px 10px;gap:0}
+.mil-hdr span{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.mil-row{display:grid;grid-template-columns:80px 180px 1fr 90px 90px 90px 90px;padding:8px 10px;border-bottom:.5px solid var(--border);font-size:12px;align-items:start;gap:0}
+.mil-row:last-child{border-bottom:none}
+.mil-row:hover{background:var(--bg2)}
+.mil-ref{font-weight:700;color:var(--navy);font-size:11px}
+.mil-prog{font-weight:700;font-size:11px}
+.mil-desc{line-height:1.5;padding:0 8px}
+.mil-ctr{text-align:center}
+.mil-num{text-align:right;padding-right:6px}
+
+/* ── DEPENDENCY STRIP (6-col) ── */
+.dep-strip{background:#fff;border:.5px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.dep-hdr{display:grid;grid-template-columns:80px 160px 160px 1fr 90px 90px;background:var(--navy);padding:8px 10px;gap:0}
+.dep-hdr span{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.dep-row{display:grid;grid-template-columns:80px 160px 160px 1fr 90px 90px;padding:8px 10px;border-bottom:.5px solid var(--border);font-size:12px;align-items:start;gap:0}
+.dep-row:last-child{border-bottom:none}
+.dep-row:hover{background:var(--bg2)}
+.dep-ref{font-weight:700;color:var(--navy);font-size:11px}
+.dep-prog{font-weight:700;font-size:11px}
+.dep-on{font-size:11px;color:var(--text2);padding:0 6px}
+.dep-desc{line-height:1.5;padding:0 6px}
+.dep-ctr{text-align:center}
+
+/* ── BENEFIT STRIP (6-col) ── */
+.ben-strip{background:#fff;border:.5px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.ben-hdr{display:grid;grid-template-columns:60px 180px 110px 1fr 100px 90px;background:var(--navy);padding:8px 10px;gap:0}
+.ben-hdr span{font-size:11px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em}
+.ben-row{display:grid;grid-template-columns:60px 180px 110px 1fr 100px 90px;padding:8px 10px;border-bottom:.5px solid var(--border);font-size:12px;align-items:start;gap:0}
+.ben-row:last-child{border-bottom:none}
+.ben-row:hover{background:var(--bg2)}
+.ben-id{font-weight:700;color:var(--navy);font-size:11px}
+.ben-prog{font-weight:700;font-size:11px}
+.ben-cat{font-size:11px;color:var(--text2)}
+.ben-desc{line-height:1.5;padding:0 8px}
+.ben-num{text-align:right;font-variant-numeric:tabular-nums;padding-right:6px}
+.ben-ctr{text-align:center}
+</style>
+</head>
+<body>
+
+<input class="tab-radios" type="radio" name="tabs" id="t1" checked>
+<input class="tab-radios" type="radio" name="tabs" id="t2">
+<input class="tab-radios" type="radio" name="tabs" id="t3">
+<input class="tab-radios" type="radio" name="tabs" id="t4">
+<input class="tab-radios" type="radio" name="tabs" id="t5">
+<input class="tab-radios" type="radio" name="tabs" id="t6">
+<input class="tab-radios" type="radio" name="tabs" id="t7">
+
+<div class="pg-hdr">
+  <div class="hdr-top">
+    <div class="hdr-org">MedRetail Group South Africa</div>
+    <div class="hdr-ref">TPD-2026-006 &nbsp;|&nbsp; June 2026 &nbsp;|&nbsp; ExCo Programme Office &mdash; CIO &amp; CEO</div>
+  </div>
+  <div class="hdr-main">
+    <div class="hdr-title">Transformation Portfolio Dashboard</div>
+    <div class="hdr-sub">8 active programmes &bull; R184M FY2026 budget &bull; R88M spent (48%) &bull; 3 at risk &bull; R41M benefits realised &bull; 28 open milestones &bull; June 2026</div>
+  </div>
+  <div class="tab-bar">
+    <label class="tab" for="t1">Portfolio Overview</label>
+    <label class="tab" for="t2">Programme Status</label>
+    <label class="tab" for="t3">Milestones &amp; Schedule</label>
+    <label class="tab" for="t4">Benefits Realisation</label>
+    <label class="tab" for="t5">Dependencies &amp; Risks</label>
+    <label class="tab" for="t6">Change &amp; People</label>
+    <label class="tab" for="t7">Decisions &amp; Actions</label>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 1 — PORTFOLIO OVERVIEW
+═════════════════════════════════════════ -->
+<div class="panel" id="p1">
+
+  <div class="notice notice-a">
+    <strong>3 programmes at risk &mdash; Board-level items require resolution:</strong> Clinical IT Modernisation (data quality blockers + P1 incident diverting resources), AI &amp; Data Capability Build (3 blocked use cases, R2.1M value at risk), and POPIA &amp; Data Governance (3 open Regulator findings, PAIA Manual overdue 90 days). Combined H1 benefits shortfall vs target: R33M. ExCo Programme Review scheduled 5 Jul.
+  </div>
+  <div class="notice notice-b" style="margin-top:10px">
+    <strong>4 programmes on track or above plan:</strong> Store Estate Expansion (4 new stores trading, R18M benefits YTD), Loyalty Platform Upgrade (v3 on plan, R9M benefits), Supply Chain Digitisation (DIFOT improving, R11M benefits), and Digital Customer Experience (e-commerce +34% CTR, R6M benefits). Total on-track benefits: R44M YTD.
+  </div>
+
+  <div class="mrow" style="margin-top:16px">
+    <div class="mc"><div class="ml">Active Programmes</div><div class="mv">8</div><div class="ms">Board-tracked</div></div>
+    <div class="mc"><div class="ml">Portfolio Budget (FY26)</div><div class="mv">R184M</div><div class="ms">Board approved</div></div>
+    <div class="mc"><div class="ml">Spent YTD (H1)</div><div class="mv v-g">R88M</div><div class="ms">48% &mdash; on plan</div></div>
+    <div class="mc"><div class="ml">Programmes On Track</div><div class="mv v-g">4</div><div class="ms">Delivering to plan</div></div>
+    <div class="mc"><div class="ml">Programmes At Risk</div><div class="mv v-a">3</div><div class="ms">Intervention needed</div></div>
+    <div class="mc"><div class="ml">Paused / Replanned</div><div class="mv v-a">1</div><div class="ms">Resource constraint</div></div>
+    <div class="mc"><div class="ml">Benefits Realised YTD</div><div class="mv v-a">R41M</div><div class="ms">vs R74M H1 target</div></div>
+    <div class="mc"><div class="ml">Open Milestones</div><div class="mv v-a">28</div><div class="ms">4 overdue</div></div>
+  </div>
+
+  <div class="cg">
+    <div>
+      <div class="cb">
+        <div class="st">Programme RAG status &mdash; June 2026</div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-g"></span><strong>Store Estate Expansion</strong></span><span class="stat-val"><span class="badge bg">On Track</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-g"></span><strong>Loyalty Platform Upgrade</strong></span><span class="stat-val"><span class="badge bg">On Track</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-g"></span><strong>Supply Chain Digitisation</strong></span><span class="stat-val"><span class="badge bg">On Track</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-g"></span><strong>Digital Customer Experience</strong></span><span class="stat-val"><span class="badge bg">On Track</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-a"></span><strong>Clinical IT Modernisation</strong></span><span class="stat-val"><span class="badge bh">At Risk</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-a"></span><strong>AI &amp; Data Capability Build</strong></span><span class="stat-val"><span class="badge bh">At Risk</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-a"></span><strong>POPIA &amp; Data Governance</strong></span><span class="stat-val"><span class="badge bh">At Risk</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-b"></span><strong>Infrastructure Refresh</strong></span><span class="stat-val"><span class="badge bp">Paused</span></span></div>
+      </div>
+
+      <div class="cb0">
+        <div class="st">Budget utilisation by programme &mdash; YTD June 2026</div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Store Estate Expansion</span><span class="v-g">R22M / R48M (46%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:46%;background:var(--gt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Supply Chain Digitisation</span><span class="v-g">R14M / R31M (45%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:45%;background:var(--gt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Loyalty Platform Upgrade</span><span class="v-g">R11M / R22M (50%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:50%;background:var(--blue)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>AI &amp; Data Capability Build</span><span class="v-g">R12M / R24M (50%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:50%;background:var(--blue)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Clinical IT Modernisation</span><span class="v-r">R16M / R28M (57%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:57%;background:var(--rt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>POPIA &amp; Data Governance</span><span>R7M / R14M (50%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:50%;background:var(--ot)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Digital Customer Experience</span><span class="v-g">R4M / R12M (33%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:33%;background:var(--teal)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Infrastructure Refresh (paused)</span><span class="v-a">R2M / R5M (40%)</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:40%;background:#aaa"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="cb">
+        <div class="st">Portfolio benefits &mdash; H1 actuals vs targets (R million)</div>
+        <div class="funnel">
+          <div class="funnel-tier ft-4">
+            <div><div class="funnel-label">Store Estate Expansion</div><div class="funnel-sub">4 new stores trading</div></div>
+            <div><div style="font-size:14px;font-weight:700">R18M</div><div style="font-size:11px;opacity:.8">vs R18M target</div></div>
+          </div>
+          <div class="funnel-tier ft-4">
+            <div><div class="funnel-label">Supply Chain Digitisation</div><div class="funnel-sub">DIFOT + overstock reduction</div></div>
+            <div><div style="font-size:14px;font-weight:700">R11M</div><div style="font-size:11px;opacity:.8">vs R14M target</div></div>
+          </div>
+          <div class="funnel-tier ft-4">
+            <div><div class="funnel-label">Loyalty Platform Upgrade</div><div class="funnel-sub">Member spend &amp; CTR gains</div></div>
+            <div><div style="font-size:14px;font-weight:700">R9M</div><div style="font-size:11px;opacity:.8">vs R10M target</div></div>
+          </div>
+          <div class="funnel-tier ft-4">
+            <div><div class="funnel-label">Digital Customer Experience</div><div class="funnel-sub">E-commerce &amp; app revenue</div></div>
+            <div><div style="font-size:14px;font-weight:700">R6M</div><div style="font-size:11px;opacity:.8">vs R8M target</div></div>
+          </div>
+          <div class="funnel-tier ft-2">
+            <div><div class="funnel-label">AI &amp; Data Build (live models)</div><div class="funnel-sub">3 blocked use cases</div></div>
+            <div><div style="font-size:14px;font-weight:700">R4.2M</div><div style="font-size:11px;opacity:.8">vs R18M target</div></div>
+          </div>
+          <div class="funnel-tier ft-1">
+            <div><div class="funnel-label">Clinical IT Modernisation</div><div class="funnel-sub">Data quality &amp; P1 delays</div></div>
+            <div><div style="font-size:14px;font-weight:700">R2M</div><div style="font-size:11px;opacity:.8">vs R18M target</div></div>
+          </div>
+          <div class="funnel-tier ft-1">
+            <div><div class="funnel-label">POPIA &amp; Data Governance</div><div class="funnel-sub">3 Regulator findings open</div></div>
+            <div><div style="font-size:14px;font-weight:700">R1M</div><div style="font-size:11px;opacity:.8">vs R8M target</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cb0">
+        <div class="st">Key portfolio milestones &mdash; next 60 days</div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-r"></span><strong>30 Jun</strong> &mdash; Patient Master deduplication (Clinical + AI)</span><span><span class="badge bc">Critical</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-r"></span><strong>30 Jun</strong> &mdash; GPU infrastructure CTO decision (AI programme)</span><span><span class="badge bc">Critical</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-a"></span><strong>10 Jul</strong> &mdash; Oracle DB renewal decision (Infrastructure)</span><span><span class="badge bh">High</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-a"></span><strong>15 Jul</strong> &mdash; AI Ethics Framework draft issued (AI + Clinical)</span><span><span class="badge bh">High</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-a"></span><strong>31 Jul</strong> &mdash; Data Catalogue Phase 2 go-live (Data Governance)</span><span><span class="badge bh">High</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-b"></span><strong>01 Aug</strong> &mdash; Power BI PPU 800-licence activation (Data)</span><span><span class="badge bp">Planned</span></span></div>
+        <div class="stat-row"><span class="stat-label"><span class="rag rag-b"></span><strong>31 Aug</strong> &mdash; Clinical Analytics v2 go-live (Clinical IT)</span><span><span class="badge bp">Planned</span></span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 2 — PROGRAMME STATUS
+═════════════════════════════════════════ -->
+<div class="panel" id="p2">
+
+  <p class="intro">Each transformation programme is a Board-approved initiative with a named Programme Director, defined benefits case, and allocated budget. Programmes are reviewed monthly by the ExCo Programme Office and quarterly by the Board. Programme status (RAG) is assessed across four dimensions: schedule, budget, benefits, and risks. A programme is rated Amber if any one dimension is off-track; Red if two or more dimensions are materially off-track.</p>
+
+  <div class="mrow">
+    <div class="mc"><div class="ml">Total Active Programmes</div><div class="mv">8</div><div class="ms">Board-tracked</div></div>
+    <div class="mc"><div class="ml">On Track (Green)</div><div class="mv v-g">4</div><div class="ms">All dimensions healthy</div></div>
+    <div class="mc"><div class="ml">At Risk (Amber)</div><div class="mv v-a">3</div><div class="ms">1+ dimension off-track</div></div>
+    <div class="mc"><div class="ml">Paused (Blue)</div><div class="mv v-b">1</div><div class="ms">Resource constraint</div></div>
+    <div class="mc"><div class="ml">Total Budget FY2026</div><div class="mv">R184M</div><div class="ms">All programmes</div></div>
+    <div class="mc"><div class="ml">Forecast Outturn (FY)</div><div class="mv v-g">R178M</div><div class="ms">R6M under budget</div></div>
+  </div>
+
+  <!-- Programme portfolio strip -->
+  <div class="prog-strip">
+    <div class="prog-hdr">
+      <span>ID</span>
+      <span>Programme</span>
+      <span>Director</span>
+      <span class="prog-num">Budget (R)</span>
+      <span class="prog-num">YTD Spend (R)</span>
+      <span class="prog-ctr">% Used</span>
+      <span class="prog-ctr">Schedule</span>
+      <span class="prog-ctr">Benefits</span>
+      <span class="prog-ctr">Overall</span>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-01</div>
+      <div class="prog-name">Store Estate Expansion</div>
+      <div class="prog-dir">Chief Retail Officer</div>
+      <div class="prog-num">R48M</div><div class="prog-num">R22M</div><div class="prog-ctr">46%</div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bg">Green</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-02</div>
+      <div class="prog-name">Supply Chain Digitisation</div>
+      <div class="prog-dir">Head of Supply Chain</div>
+      <div class="prog-num">R31M</div><div class="prog-num">R14M</div><div class="prog-ctr">45%</div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bm">Behind</span></div>
+      <div class="prog-ctr"><span class="badge bg">Green</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-03</div>
+      <div class="prog-name">Loyalty Platform Upgrade</div>
+      <div class="prog-dir">CMO</div>
+      <div class="prog-num">R22M</div><div class="prog-num">R11M</div><div class="prog-ctr">50%</div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bg">Green</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-04</div>
+      <div class="prog-name">Digital Customer Experience</div>
+      <div class="prog-dir">CMO / CTO</div>
+      <div class="prog-num">R12M</div><div class="prog-num">R4M</div><div class="prog-ctr">33%</div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bg">On Track</span></div>
+      <div class="prog-ctr"><span class="badge bg">Green</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-05</div>
+      <div class="prog-name">Clinical IT Modernisation</div>
+      <div class="prog-dir">Head of Clinical / CIO</div>
+      <div class="prog-num">R28M</div><div class="prog-num v-r">R16M</div><div class="prog-ctr v-r">57%</div>
+      <div class="prog-ctr"><span class="badge bc">Delayed</span></div>
+      <div class="prog-ctr"><span class="badge bc">At Risk</span></div>
+      <div class="prog-ctr"><span class="badge bh">Amber</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-06</div>
+      <div class="prog-name">AI &amp; Data Capability Build</div>
+      <div class="prog-dir">CDO</div>
+      <div class="prog-num">R24M</div><div class="prog-num">R12M</div><div class="prog-ctr">50%</div>
+      <div class="prog-ctr"><span class="badge bh">Delayed</span></div>
+      <div class="prog-ctr"><span class="badge bc">At Risk</span></div>
+      <div class="prog-ctr"><span class="badge bh">Amber</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-07</div>
+      <div class="prog-name">POPIA &amp; Data Governance</div>
+      <div class="prog-dir">DPO / CDO</div>
+      <div class="prog-num">R14M</div><div class="prog-num">R7M</div><div class="prog-ctr">50%</div>
+      <div class="prog-ctr"><span class="badge bh">Delayed</span></div>
+      <div class="prog-ctr"><span class="badge bh">Behind</span></div>
+      <div class="prog-ctr"><span class="badge bh">Amber</span></div>
+    </div>
+    <div class="prog-row">
+      <div class="prog-id">PRG-08</div>
+      <div class="prog-name">Infrastructure Refresh</div>
+      <div class="prog-dir">VP Infrastructure / CTO</div>
+      <div class="prog-num">R5M</div><div class="prog-num">R2M</div><div class="prog-ctr">40%</div>
+      <div class="prog-ctr"><span class="badge bm">Paused</span></div>
+      <div class="prog-ctr"><span class="badge bm">Pending</span></div>
+      <div class="prog-ctr"><span class="badge bp">Paused</span></div>
+    </div>
+  </div>
+
+  <!-- At-risk detail -->
+  <div class="cb">
+    <div class="st">At-risk programme detail &mdash; intervention required</div>
+    <div class="card" style="border-left-color:var(--ot)">
+      <div class="card-hdr"><span class="card-title">PRG-05 &mdash; Clinical IT Modernisation</span><span class="badge bh">Amber</span></div>
+      <div class="card-sub"><strong>Schedule:</strong> Clinical dispensing system upgrade delayed by patient data quality issue (DQI-041 &mdash; 4 831 duplicate patient IDs) and P1 label print incident (INC-20640) absorbing programme team bandwidth. RxElite v4.6.1 pilot rescheduled from 22 Jun to 26 Jun. Full estate rollout 28 Jun.<br><strong>Benefits:</strong> R16M of R18M H1 benefit target at risk. Only R2M realised YTD (dispensing capacity improvements pre-incident). Recovery plan in progress for Q3 delivery.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--ot)">
+      <div class="card-hdr"><span class="card-title">PRG-06 &mdash; AI &amp; Data Capability Build</span><span class="badge bh">Amber</span></div>
+      <div class="card-sub"><strong>Schedule:</strong> 3 AI use cases blocked (AI-013: GPU not provisioned; AI-014: Model Risk Policy not approved; AI-015: data quality + ethics gate). CTO GPU decision overdue. Model Risk Policy (MRM-001) awaiting approval.<br><strong>Benefits:</strong> R4.2M of R18M H1 target realised (8 live models delivering). R13.8M shortfall from blocked use cases. Full-year target R7.8M &mdash; now also at risk unless blockers resolve by Aug.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--ot)">
+      <div class="card-hdr"><span class="card-title">PRG-07 &mdash; POPIA &amp; Data Governance</span><span class="badge bh">Amber</span></div>
+      <div class="card-sub"><strong>Schedule:</strong> 3 Information Regulator findings open. PAIA Manual overdue 90 days. Data retention schedules for 3 of 8 domains not yet published. DPO remediation plan to Regulator by 15 Jul.<br><strong>Benefits:</strong> Regulatory risk reduction benefit of R8M H1 target not fully measurable &mdash; R1M claimed. Compliance score at 81% vs 90% target. Board Privacy Committee review Sep 2026.</div>
+    </div>
+  </div>
+
+  <!-- Programme ownership -->
+  <div class="cb0">
+    <div class="st">Programme leadership &mdash; ExCo ownership</div>
+    <div class="owner-grid">
+      <div class="owner-card" style="border-top-color:var(--navy)">
+        <div class="owner-tier">Portfolio Sponsor</div>
+        <div class="owner-name">A. Naidoo</div>
+        <div class="owner-role">CEO &mdash; transformation accountability</div>
+        <div class="stat-row" style="padding:4px 0"><span class="stat-label" style="font-size:11px">ExCo Programme Review</span><span class="stat-val" style="font-size:11px">5 Jul 2026</span></div>
+        <div class="stat-row" style="padding:4px 0;border-bottom:none"><span class="stat-label" style="font-size:11px">Board ARC</span><span class="stat-val" style="font-size:11px">Sep 2026</span></div>
+      </div>
+      <div class="owner-card" style="border-top-color:var(--blue)">
+        <div class="owner-tier">Programme Office Lead</div>
+        <div class="owner-name">K. Reddy</div>
+        <div class="owner-role">CDO &mdash; portfolio management</div>
+        <div class="stat-row" style="padding:4px 0"><span class="stat-label" style="font-size:11px">Monthly review cadence</span><span class="stat-val" style="font-size:11px">2nd Wednesday</span></div>
+        <div class="stat-row" style="padding:4px 0;border-bottom:none"><span class="stat-label" style="font-size:11px">At-risk escalation</span><span class="stat-val" style="font-size:11px">Within 24h</span></div>
+      </div>
+      <div class="owner-card" style="border-top-color:var(--teal)">
+        <div class="owner-tier">Finance Oversight</div>
+        <div class="owner-name">C. Botha</div>
+        <div class="owner-role">CFO &mdash; benefit validation</div>
+        <div class="stat-row" style="padding:4px 0"><span class="stat-label" style="font-size:11px">Benefit validation</span><span class="stat-val" style="font-size:11px">Quarterly</span></div>
+        <div class="stat-row" style="padding:4px 0;border-bottom:none"><span class="stat-label" style="font-size:11px">Joint cost review</span><span class="stat-val" style="font-size:11px">5 Jul 2026</span></div>
+      </div>
+      <div class="owner-card" style="border-top-color:var(--purple)">
+        <div class="owner-tier">Risk &amp; Compliance</div>
+        <div class="owner-name">CRO</div>
+        <div class="owner-role">Portfolio risk &amp; ARC reporting</div>
+        <div class="stat-row" style="padding:4px 0"><span class="stat-label" style="font-size:11px">Risk review cadence</span><span class="stat-val" style="font-size:11px">Quarterly</span></div>
+        <div class="stat-row" style="padding:4px 0;border-bottom:none"><span class="stat-label" style="font-size:11px">Next ARC</span><span class="stat-val" style="font-size:11px">Sep 2026</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 3 — MILESTONES & SCHEDULE
+═════════════════════════════════════════ -->
+<div class="panel" id="p3">
+
+  <p class="intro">Programme milestones are the formally agreed deliverable checkpoints against which schedule performance is measured. All milestones above a defined criticality threshold are reported to the ExCo Programme Office. Milestone status is updated fortnightly by Programme Directors. Overdue milestones (past agreed date with no completed sign-off) are escalated to the portfolio sponsor within 48 hours.</p>
+
+  <div class="mrow">
+    <div class="mc"><div class="ml">Open Milestones (Total)</div><div class="mv">28</div><div class="ms">All programmes</div></div>
+    <div class="mc"><div class="ml">On Track</div><div class="mv v-g">16</div><div class="ms">Delivering to date</div></div>
+    <div class="mc"><div class="ml">At Risk / Delayed</div><div class="mv v-a">8</div><div class="ms">Recovery plan needed</div></div>
+    <div class="mc"><div class="ml">Overdue</div><div class="mv v-r">4</div><div class="ms">Past agreed date</div></div>
+    <div class="mc"><div class="ml">Completed MTD</div><div class="mv v-g">6</div><div class="ms">This month</div></div>
+    <div class="mc"><div class="ml">Critical Path Items</div><div class="mv v-a">9</div><div class="ms">Schedule-driving</div></div>
+  </div>
+
+  <!-- Milestone strip -->
+  <div class="mil-strip">
+    <div class="mil-hdr">
+      <span>MS #</span>
+      <span>Programme</span>
+      <span>Milestone</span>
+      <span class="mil-ctr">Original Date</span>
+      <span class="mil-ctr">Forecast Date</span>
+      <span class="mil-ctr">Critical Path</span>
+      <span class="mil-ctr">Status</span>
+    </div>
+    <!-- Overdue -->
+    <div class="mil-row">
+      <div class="mil-ref">MS-041</div>
+      <div class="mil-prog">PRG-07 POPIA</div>
+      <div class="mil-desc">PAIA Manual FY2026 updated and published to Regulator</div>
+      <div class="mil-ctr"><span class="v-r">Mar 2026</span></div><div class="mil-ctr"><span class="v-r">31 Jul 2026</span></div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bc">Overdue</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-039</div>
+      <div class="mil-prog">PRG-06 AI</div>
+      <div class="mil-desc">GPU compute cluster provisioned for AI Demand Forecasting v2 (AI-013)</div>
+      <div class="mil-ctr"><span class="v-r">15 Jun 2026</span></div><div class="mil-ctr"><span class="v-a">15 Jul 2026</span></div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bc">Overdue</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-037</div>
+      <div class="mil-prog">PRG-05 Clinical</div>
+      <div class="mil-desc">Patient Master deduplication &mdash; golden record published</div>
+      <div class="mil-ctr"><span class="v-r">14 Jun 2026</span></div><div class="mil-ctr"><span class="v-a">30 Jun 2026</span></div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bc">Overdue</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-034</div>
+      <div class="mil-prog">PRG-07 POPIA</div>
+      <div class="mil-desc">POS data retention schedule published to Information Regulator</div>
+      <div class="mil-ctr"><span class="v-r">31 May 2026</span></div><div class="mil-ctr"><span class="v-a">5 Jul 2026</span></div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bc">Overdue</span></div>
+    </div>
+    <!-- At risk -->
+    <div class="mil-row">
+      <div class="mil-ref">MS-044</div>
+      <div class="mil-prog">PRG-06 AI</div>
+      <div class="mil-desc">AI Ethics Framework (AIF-001) draft issued for consultation</div>
+      <div class="mil-ctr">31 Jul 2026</div><div class="mil-ctr">31 Jul 2026</div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bh">At Risk</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-043</div>
+      <div class="mil-prog">PRG-05 Clinical</div>
+      <div class="mil-desc">RxElite v4.6.1 &mdash; full estate rollout (312 stores) complete</div>
+      <div class="mil-ctr">22 Jun 2026</div><div class="mil-ctr">28 Jun 2026</div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bh">At Risk</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-042</div>
+      <div class="mil-prog">PRG-07 POPIA</div>
+      <div class="mil-desc">Supplier golden record go-live (SAP MDG vendor master)</div>
+      <div class="mil-ctr">30 Jun 2026</div><div class="mil-ctr">10 Jul 2026</div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bh">At Risk</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-040</div>
+      <div class="mil-prog">PRG-08 Infra</div>
+      <div class="mil-desc">DC1 core switch replacement capex &mdash; Board approval</div>
+      <div class="mil-ctr">Jun 2026</div><div class="mil-ctr">Sep 2026</div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bm">Paused</span></div>
+    </div>
+    <!-- On track -->
+    <div class="mil-row">
+      <div class="mil-ref">MS-048</div>
+      <div class="mil-prog">PRG-01 Store</div>
+      <div class="mil-desc">Umhlanga new store &mdash; trading opened on plan</div>
+      <div class="mil-ctr">25 Jun 2026</div><div class="mil-ctr">25 Jun 2026</div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bg">On Track</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-047</div>
+      <div class="mil-prog">PRG-03 Loyalty</div>
+      <div class="mil-desc">Loyalty platform v3 &mdash; Loyalty DB migration retry (CHG-8860)</div>
+      <div class="mil-ctr">25 Jun 2026</div><div class="mil-ctr">25 Jun 2026</div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bg">On Track</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-046</div>
+      <div class="mil-prog">PRG-04 Digital</div>
+      <div class="mil-desc">New checkout engine &mdash; A/B test complete, conversion +8.4%</div>
+      <div class="mil-ctr">20 Jun 2026</div><div class="mil-ctr">20 Jun 2026</div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bg">Complete</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-045</div>
+      <div class="mil-prog">PRG-02 SC</div>
+      <div class="mil-desc">WMS DC4 RFID integration go-live &mdash; 6 DC sites</div>
+      <div class="mil-ctr">15 Jun 2026</div><div class="mil-ctr">15 Jun 2026</div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bg">Complete</span></div>
+    </div>
+    <!-- Future -->
+    <div class="mil-row">
+      <div class="mil-ref">MS-051</div>
+      <div class="mil-prog">PRG-07 POPIA</div>
+      <div class="mil-desc">Data Catalogue Phase 2 go-live &mdash; 3 000 assets catalogued</div>
+      <div class="mil-ctr">31 Jul 2026</div><div class="mil-ctr">31 Jul 2026</div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bp">Planned</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-050</div>
+      <div class="mil-prog">PRG-06 AI</div>
+      <div class="mil-desc">Clinical Dispensing Analytics v2 go-live (post data quality fix)</div>
+      <div class="mil-ctr">31 Aug 2026</div><div class="mil-ctr">31 Aug 2026</div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bp">Planned</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-049</div>
+      <div class="mil-prog">PRG-06 AI</div>
+      <div class="mil-desc">AI Ethics Framework (AIF-001) &mdash; Board approval</div>
+      <div class="mil-ctr">18 Sep 2026</div><div class="mil-ctr">18 Sep 2026</div>
+      <div class="mil-ctr">Y</div>
+      <div class="mil-ctr"><span class="badge bp">Planned</span></div>
+    </div>
+    <div class="mil-row">
+      <div class="mil-ref">MS-055</div>
+      <div class="mil-prog">PRG-01 Store</div>
+      <div class="mil-desc">Roodepoort new store &mdash; trading opening</div>
+      <div class="mil-ctr">Oct 2026</div><div class="mil-ctr">Oct 2026</div>
+      <div class="mil-ctr">N</div>
+      <div class="mil-ctr"><span class="badge bp">Planned</span></div>
+    </div>
+  </div>
+
+  <div class="cg" style="margin-bottom:0">
+    <div class="cb0">
+      <div class="st">Schedule performance by programme &mdash; milestone completion rate</div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Store Estate Expansion (PRG-01)</span><span class="v-g">100% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:100%;background:var(--gt)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Loyalty Platform Upgrade (PRG-03)</span><span class="v-g">93% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:93%;background:var(--gt)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Supply Chain Digitisation (PRG-02)</span><span class="v-g">88% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:88%;background:var(--gt)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Digital Customer Experience (PRG-04)</span><span class="v-g">86% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:86%;background:var(--blue)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>AI &amp; Data Capability (PRG-06)</span><span class="v-a">62% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:62%;background:var(--ot)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Clinical IT Modernisation (PRG-05)</span><span class="v-a">58% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:58%;background:var(--ot)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>POPIA &amp; Data Governance (PRG-07)</span><span class="v-r">44% on time</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:44%;background:var(--rt)"></div></div>
+      </div>
+    </div>
+    <div class="cb0">
+      <div class="st">Critical path milestones &mdash; schedule impact</div>
+      <div class="notice notice-r">
+        <strong>MS-037 and MS-039 are overdue and on the critical path.</strong> Patient Master deduplication (MS-037) directly gates Clinical Analytics v2 go-live (MS-050) and Script Adherence model (AI-015). GPU provisioning (MS-039) gates Demand Forecasting v2 (AI-013) deployment, estimated at 15 Aug if approved 30 Jun. Each further week of delay defers R800k in AI programme value.
+      </div>
+      <div class="stat-row" style="margin-top:10px"><span class="stat-label">Critical path milestones total</span><span class="stat-val">9</span></div>
+      <div class="stat-row"><span class="stat-label">Critical path &mdash; on track</span><span class="stat-val v-g">5</span></div>
+      <div class="stat-row"><span class="stat-label">Critical path &mdash; at risk</span><span class="stat-val v-a">2</span></div>
+      <div class="stat-row"><span class="stat-label">Critical path &mdash; overdue</span><span class="stat-val v-r">2</span></div>
+      <div class="stat-row"><span class="stat-label">Schedule slippage (avg overdue)</span><span class="stat-val v-a">22 days</span></div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 4 — BENEFITS REALISATION
+═════════════════════════════════════════ -->
+<div class="panel" id="p4">
+
+  <p class="intro">Transformation benefits are validated quarterly by Finance against the approved business case for each programme. Benefits are categorised as revenue enhancement, cost reduction, or risk reduction. Under-realisation of &gt;20% vs business case at 12 months triggers a mandatory benefits review and recovery plan to ExCo. The H1 2026 benefits realisation rate of 55% (R41M vs R74M target) is below acceptable thresholds for three programmes, driven by operational blockers rather than business case failure.</p>
+
+  <div class="mrow">
+    <div class="mc"><div class="ml">FY2026 Benefits Target</div><div class="mv">R148M</div><div class="ms">All programmes</div></div>
+    <div class="mc"><div class="ml">H1 Target</div><div class="mv">R74M</div><div class="ms">Jan&ndash;Jun 2026</div></div>
+    <div class="mc"><div class="ml">H1 Actual Realised</div><div class="mv v-a">R41M</div><div class="ms">55% of H1 target</div></div>
+    <div class="mc"><div class="ml">H1 Shortfall</div><div class="mv v-r">R33M</div><div class="ms">vs H1 target</div></div>
+    <div class="mc"><div class="ml">Revenue Enhancement</div><div class="mv v-g">R18M</div><div class="ms">Store + loyalty</div></div>
+    <div class="mc"><div class="ml">Cost Reduction</div><div class="mv v-g">R16M</div><div class="ms">Supply chain + tech</div></div>
+    <div class="mc"><div class="ml">Risk Reduction</div><div class="mv v-g">R7M</div><div class="ms">Compliance + fraud</div></div>
+    <div class="mc"><div class="ml">Benefits at Risk (FY)</div><div class="mv v-r">R38M</div><div class="ms">3 at-risk programmes</div></div>
+  </div>
+
+  <!-- Benefits strip -->
+  <div class="ben-strip">
+    <div class="ben-hdr">
+      <span>ID</span>
+      <span>Programme</span>
+      <span>Category</span>
+      <span>Benefit Description</span>
+      <span class="ben-num">FY Target (R)</span>
+      <span class="ben-ctr">Status</span>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-01</div>
+      <div class="ben-prog">PRG-01 Store Estate</div>
+      <div class="ben-cat">Revenue</div>
+      <div class="ben-desc">Incremental revenue from 4 new stores trading. June trading on plan; Umhlanga opened 25 Jun.</div>
+      <div class="ben-num">R28M</div>
+      <div class="ben-ctr"><span class="badge bg">On Track</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-02</div>
+      <div class="ben-prog">PRG-02 Supply Chain</div>
+      <div class="ben-cat">Cost</div>
+      <div class="ben-desc">DIFOT improvement, overstock/understock reduction, and warehouse automation savings.</div>
+      <div class="ben-num">R22M</div>
+      <div class="ben-ctr"><span class="badge bm">Behind</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-03</div>
+      <div class="ben-prog">PRG-03 Loyalty</div>
+      <div class="ben-cat">Revenue</div>
+      <div class="ben-desc">Personalised offer CTR improvement (+34%), member basket increase, and loyalty-driven revenue uplift.</div>
+      <div class="ben-num">R18M</div>
+      <div class="ben-ctr"><span class="badge bg">On Track</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-04</div>
+      <div class="ben-prog">PRG-04 Digital</div>
+      <div class="ben-cat">Revenue</div>
+      <div class="ben-desc">E-commerce conversion improvement (+8.4% from new checkout), app downloads +14 284 MTD, click &amp; collect revenue.</div>
+      <div class="ben-num">R12M</div>
+      <div class="ben-ctr"><span class="badge bg">On Track</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-05</div>
+      <div class="ben-prog">PRG-05 Clinical</div>
+      <div class="ben-cat">Revenue / Risk</div>
+      <div class="ben-desc">Clinical dispensing capacity, script throughput improvement, and SAPC compliance. P1 incident and data quality delays deferring majority of H1 benefit.</div>
+      <div class="ben-num">R18M</div>
+      <div class="ben-ctr"><span class="badge bc">At Risk</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-06</div>
+      <div class="ben-prog">PRG-06 AI</div>
+      <div class="ben-cat">Cost / Risk</div>
+      <div class="ben-desc">8 live AI models delivering R4.2M YTD (GL Anomaly R1.17M, Demand Forecasting R1.13M, etc.). 3 blocked use cases (AI-013, 014, 015) account for R13.8M H1 shortfall.</div>
+      <div class="ben-num">R18M</div>
+      <div class="ben-ctr"><span class="badge bc">At Risk</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-07</div>
+      <div class="ben-prog">PRG-07 POPIA</div>
+      <div class="ben-cat">Risk</div>
+      <div class="ben-desc">Regulatory risk reduction from POPIA compliance improvements, data quality uplift, and Regulator engagement. 3 open findings limiting claims.</div>
+      <div class="ben-num">R8M</div>
+      <div class="ben-ctr"><span class="badge bh">Behind</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-08</div>
+      <div class="ben-prog">PRG-02 SC</div>
+      <div class="ben-cat">Cost</div>
+      <div class="ben-desc">AI models AI-003, AI-004 fleet optimisation (AI-007) and shrinkage reduction (AI-008) contributing to supply chain cost benefit.</div>
+      <div class="ben-num">R14M</div>
+      <div class="ben-ctr"><span class="badge bm">Behind</span></div>
+    </div>
+    <div class="ben-row">
+      <div class="ben-id">BEN-09</div>
+      <div class="ben-prog">PRG-07 Data Gov.</div>
+      <div class="ben-cat">Cost</div>
+      <div class="ben-desc">Data quality improvements enabling better AI model accuracy and reducing data correction rework costs across finance and supply chain.</div>
+      <div class="ben-num">R10M</div>
+      <div class="ben-ctr"><span class="badge bm">Behind</span></div>
+    </div>
+  </div>
+
+  <div class="cg" style="margin-bottom:0">
+    <div class="cb0">
+      <div class="st">H2 2026 benefits recovery &mdash; what needs to happen</div>
+      <div class="card" style="border-left-color:var(--ot)">
+        <div class="card-hdr"><span class="card-title">Clinical IT &mdash; R16M H2 recovery required</span><span class="badge bh">Recovery plan</span></div>
+        <div class="card-sub">Patient dedup + RxElite v4.6.1 completing Jun allows H2 dispensing volume ramp. Clinical Analytics v2 go-live Aug adds reporting capability benefit. H2 target: R16M (if no further incidents). Head of Clinical and CIO to present revised plan at 5 Jul ExCo.</div>
+      </div>
+      <div class="card" style="border-left-color:var(--ot)">
+        <div class="card-hdr"><span class="card-title">AI Programme &mdash; R13.6M H2 recovery required</span><span class="badge bh">Recovery plan</span></div>
+        <div class="card-sub">GPU decision (30 Jun) enables AI-013 live by Aug (+R400k). Ethics gate approval (Sep) unlocks AI-015/016/017 in Q4 (+R1.5M). Model Risk Policy (Aug) unlocks AI-014 (+R210k). H2 recovery target: R3.5M additional. Full-year gap will remain: ~R10M vs target.</div>
+      </div>
+    </div>
+    <div class="cb0">
+      <div class="st">Full-year benefit outturn scenarios (R million)</div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>FY2026 target (all programmes)</span><span style="font-weight:700">R148M</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:100%;background:var(--navy)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Base case (all blockers resolve Jul&ndash;Aug)</span><span class="v-a">R128M (86%)</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:86%;background:var(--ot)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>Risk case (blockers persist to Q4)</span><span class="v-r">R108M (73%)</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:73%;background:var(--rt)"></div></div>
+      </div>
+      <div class="cbar-wrap">
+        <div class="cbar-label"><span>H1 realised (actual)</span><span class="v-g">R41M</span></div>
+        <div class="cbar"><div class="cbar-fill" style="width:28%;background:var(--gt)"></div></div>
+      </div>
+      <div class="notice notice-g" style="margin-top:10px">Base case achievable if: (1) Patient dedup completes 30 Jun, (2) GPU approved 30 Jun, (3) AI Ethics Framework to Board Sep, (4) no further P1 clinical incidents. CFO and CDO to confirm scenario at 5 Jul ExCo.</div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 5 — DEPENDENCIES & RISKS
+═════════════════════════════════════════ -->
+<div class="panel" id="p5">
+
+  <p class="intro">Cross-programme dependencies are tracked centrally by the ExCo Programme Office. A dependency is a condition where one programme&rsquo;s milestone or benefit is contingent on a deliverable from another programme or an external party (vendor, regulator, Board). Unmanaged dependencies are the most common cause of portfolio-level schedule slippage. All critical dependencies are reviewed at the monthly programme review.</p>
+
+  <div class="mrow">
+    <div class="mc"><div class="ml">Cross-Programme Dependencies</div><div class="mv">12</div><div class="ms">Portfolio-wide</div></div>
+    <div class="mc"><div class="ml">Dependencies at Risk</div><div class="mv v-r">4</div><div class="ms">Blocking progress</div></div>
+    <div class="mc"><div class="ml">External Dependencies</div><div class="mv v-a">6</div><div class="ms">Board / Vendor / Regulator</div></div>
+    <div class="mc"><div class="ml">Portfolio Risks Open</div><div class="mv">18</div><div class="ms">All programmes combined</div></div>
+    <div class="mc"><div class="ml">Critical Portfolio Risks</div><div class="mv v-r">5</div><div class="ms">Escalated to ExCo</div></div>
+    <div class="mc"><div class="ml">Risks Closed MTD</div><div class="mv v-g">2</div><div class="ms">Mitigated</div></div>
+  </div>
+
+  <!-- Dependency strip -->
+  <div class="cb">
+    <div class="st">Critical cross-programme and external dependencies</div>
+    <div class="dep-strip" style="margin-bottom:0">
+      <div class="dep-hdr">
+        <span>Dep #</span>
+        <span>Programme</span>
+        <span>Depends On</span>
+        <span>Description</span>
+        <span class="dep-ctr">Blocker</span>
+        <span class="dep-ctr">Status</span>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-01</div>
+        <div class="dep-prog">PRG-06 AI</div>
+        <div class="dep-on">PRG-07 / DQ</div>
+        <div class="dep-desc">AI clinical models (AI-015, 016) require Patient Master deduplication (MS-037) to complete before training data is valid. Ethics gate also applies.</div>
+        <div class="dep-ctr"><span class="badge bc">Yes</span></div>
+        <div class="dep-ctr"><span class="badge bc">Blocking</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-02</div>
+        <div class="dep-prog">PRG-06 AI</div>
+        <div class="dep-on">Board / CTO</div>
+        <div class="dep-desc">AI Demand Forecasting v2 (AI-013) requires Board-level CTO GPU infrastructure decision (R620k p.a.) before Azure provisioning can proceed.</div>
+        <div class="dep-ctr"><span class="badge bc">Yes</span></div>
+        <div class="dep-ctr"><span class="badge bc">Blocking</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-03</div>
+        <div class="dep-prog">PRG-05 &amp; 06</div>
+        <div class="dep-on">Board (AIF-001)</div>
+        <div class="dep-desc">3 patient-facing clinical AI use cases and Clinical IT analytics require Board-approved AI Ethics Framework. No patient-facing AI may proceed to production without it.</div>
+        <div class="dep-ctr"><span class="badge bc">Yes</span></div>
+        <div class="dep-ctr"><span class="badge bh">In Progress</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-04</div>
+        <div class="dep-prog">PRG-06 AI</div>
+        <div class="dep-on">ExCo / CDO</div>
+        <div class="dep-desc">Supplier Risk Scorer (AI-014) requires Model Risk Management Policy (MRM-001) to be approved before AI Steering Committee can grant production approval.</div>
+        <div class="dep-ctr"><span class="badge bc">Yes</span></div>
+        <div class="dep-ctr"><span class="badge bm">Pending</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-05</div>
+        <div class="dep-prog">PRG-07 POPIA</div>
+        <div class="dep-on">PRG-07 / DQ</div>
+        <div class="dep-desc">Data Catalogue Phase 2 milestone (MS-051) requires patient data lineage mapping (4 clinical pipelines) to be complete first.</div>
+        <div class="dep-ctr">N</div>
+        <div class="dep-ctr"><span class="badge bh">At Risk</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-06</div>
+        <div class="dep-prog">PRG-08 Infra</div>
+        <div class="dep-on">Board Sep 2026</div>
+        <div class="dep-desc">DC1 core switch replacement (CAP-011) requires Board capex approval at Sep 2026 ARC. Infrastructure refresh programme paused pending this decision.</div>
+        <div class="dep-ctr">N</div>
+        <div class="dep-ctr"><span class="badge bm">Paused</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-07</div>
+        <div class="dep-prog">PRG-03 Loyalty</div>
+        <div class="dep-on">Information Regulator</div>
+        <div class="dep-desc">Loyalty re-consent campaign (102 817 members) requires DPO to confirm POPIA Section 11 compliance approach before campaign commences. Regulator engagement ongoing.</div>
+        <div class="dep-ctr">N</div>
+        <div class="dep-ctr"><span class="badge bm">Watch</span></div>
+      </div>
+      <div class="dep-row">
+        <div class="dep-ref">DEP-08</div>
+        <div class="dep-prog">PRG-05 Clinical</div>
+        <div class="dep-on">Zebra Technologies</div>
+        <div class="dep-desc">Clinical dispensing system upgrade (CHG-8851) requires Zebra Cloud API to be stable. Current P1 breach is a programme delivery risk until CHG-8851 incorporates local print fallback.</div>
+        <div class="dep-ctr">N</div>
+        <div class="dep-ctr"><span class="badge bg">Resolving</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cg" style="margin-bottom:0">
+    <div class="cb0">
+      <div class="st">Top portfolio risks &mdash; ExCo register</div>
+      <div class="tw" style="margin-bottom:0">
+        <table class="dt">
+          <thead>
+            <tr>
+              <th>Risk</th>
+              <th>Programme</th>
+              <th class="ctr">Rating</th>
+              <th>Owner</th>
+              <th class="ctr">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="mid">AI Ethics Framework not Board-approved &mdash; clinical AI blocked</td><td class="mid">PRG-05, 06</td><td class="ctr"><span class="badge bc">Critical</span></td><td class="mid">CDO / DPO</td><td class="ctr"><span class="badge bh">In Progress</span></td></tr>
+            <tr><td class="mid">Patient data quality (duplicates) blocking clinical programme</td><td class="mid">PRG-05, 06</td><td class="ctr"><span class="badge bc">Critical</span></td><td class="mid">CDO</td><td class="ctr"><span class="badge bh">In Progress</span></td></tr>
+            <tr><td class="mid">GPU infrastructure not provisioned &mdash; AI-013 undeployable</td><td class="mid">PRG-06</td><td class="ctr"><span class="badge bc">Critical</span></td><td class="mid">CTO</td><td class="ctr"><span class="badge bm">Pending</span></td></tr>
+            <tr><td class="mid">Oracle DB contract expires Aug &mdash; no renewal signed</td><td class="mid">PRG-08</td><td class="ctr"><span class="badge bc">Critical</span></td><td class="mid">CIO</td><td class="ctr"><span class="badge bh">In Progress</span></td></tr>
+            <tr><td class="mid">Clinical AI Lead role unfilled &mdash; no delivery capacity</td><td class="mid">PRG-05, 06</td><td class="ctr"><span class="badge bc">Critical</span></td><td class="mid">CHRO / CDO</td><td class="ctr"><span class="badge bm">Pending</span></td></tr>
+            <tr><td class="mid">SAP ECC 6.0 EoS 2027 &mdash; no migration decision</td><td class="mid">PRG-08</td><td class="ctr"><span class="badge bh">High</span></td><td class="mid">CIO</td><td class="ctr"><span class="badge bm">Monitored</span></td></tr>
+            <tr><td class="mid">POPIA Regulator findings &mdash; reputational &amp; financial risk</td><td class="mid">PRG-07</td><td class="ctr"><span class="badge bh">High</span></td><td class="mid">DPO</td><td class="ctr"><span class="badge bh">In Progress</span></td></tr>
+            <tr><td class="mid">Benefits shortfall H1 &mdash; R33M below target</td><td class="mid">Portfolio</td><td class="ctr"><span class="badge bh">High</span></td><td class="mid">CDO / CFO</td><td class="ctr"><span class="badge bh">In Progress</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="cb0">
+      <div class="st">Dependency resolution timeline</div>
+      <div class="tl">
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--rt)"></div>
+          <div class="tl-time">30 Jun 2026</div>
+          <div class="tl-title">DEP-02: CTO GPU decision &mdash; unblocks AI-013</div>
+          <div class="tl-desc">Azure NC-series reservation. If approved: provisioning 15 Jul, AI-013 live 15 Aug. Saves R800k FY value.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--rt)"></div>
+          <div class="tl-time">30 Jun 2026</div>
+          <div class="tl-title">DEP-01: Patient Master deduplication completes</div>
+          <div class="tl-desc">Unblocks Clinical Analytics v2 data validation (1 Jul). Partially unblocks AI-015 (ethics gate still applies).</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--ot)"></div>
+          <div class="tl-time">15 Aug 2026</div>
+          <div class="tl-title">DEP-04: Model Risk Policy approved &mdash; unblocks AI-014</div>
+          <div class="tl-desc">MRM-001 at AI Steering Committee 20 Aug. Approval unblocks Supplier Risk Scorer (R420k value).</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--purple)"></div>
+          <div class="tl-time">18 Sep 2026</div>
+          <div class="tl-title">DEP-03: Board approves AI Ethics Framework</div>
+          <div class="tl-desc">Unlocks 3 patient-facing clinical AI use cases (R2.7M value) in Q4 2026.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--blue)"></div>
+          <div class="tl-time">Sep 2026 Board</div>
+          <div class="tl-title">DEP-06: DC1 switch capex &mdash; Board approval</div>
+          <div class="tl-desc">Infrastructure Refresh programme unpauses pending this capex decision.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 6 — CHANGE & PEOPLE
+═════════════════════════════════════════ -->
+<div class="panel" id="p6">
+
+  <p class="intro">Transformation success depends as much on people readiness, change adoption, and capability building as on technical delivery. The ExCo Programme Office tracks change management maturity, organisational readiness, training completion, and stakeholder engagement across all active programmes. Change fatigue and adoption resistance are identified as portfolio-level risks given the volume of concurrent transformation activity across 8 programmes.</p>
+
+  <div class="mrow">
+    <div class="mc"><div class="ml">Programmes with Change Plan</div><div class="mv v-a">5 / 8</div><div class="ms">3 plans outstanding</div></div>
+    <div class="mc"><div class="ml">Stakeholder Engagement Score</div><div class="mv v-a">68%</div><div class="ms">Target: &ge;80%</div></div>
+    <div class="mc"><div class="ml">Training Completions (H1)</div><div class="mv v-g">1 481</div><div class="ms">Across all programmes</div></div>
+    <div class="mc"><div class="ml">Staff eNPS (Jun)</div><div class="mv v-g">+38</div><div class="ms">Target: &ge;+35</div></div>
+    <div class="mc"><div class="ml">Change Fatigue Risk</div><div class="mv v-a">Medium</div><div class="ms">8 concurrent programmes</div></div>
+    <div class="mc"><div class="ml">Critical Roles Unfilled</div><div class="mv v-r">4</div><div class="ms">Blocking delivery</div></div>
+  </div>
+
+  <div class="cg">
+    <div>
+      <div class="cb">
+        <div class="st">Change management readiness by programme</div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Store Estate Expansion (PRG-01)</span><span class="v-g">92% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:92%;background:var(--gt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Loyalty Platform Upgrade (PRG-03)</span><span class="v-g">88% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:88%;background:var(--gt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Supply Chain Digitisation (PRG-02)</span><span class="v-g">84% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:84%;background:var(--gt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Digital Customer Experience (PRG-04)</span><span class="v-g">80% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:80%;background:var(--blue)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>AI &amp; Data Capability (PRG-06)</span><span class="v-a">62% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:62%;background:var(--ot)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Clinical IT Modernisation (PRG-05)</span><span class="v-a">58% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:58%;background:var(--ot)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>POPIA &amp; Data Governance (PRG-07)</span><span class="v-r">44% ready</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:44%;background:var(--rt)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Infrastructure Refresh (PRG-08)</span><span>Paused</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:0%;background:#aaa"></div></div>
+        </div>
+      </div>
+
+      <div class="cb0">
+        <div class="st">Training completion by programme &mdash; H1 2026</div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>AI &amp; Data literacy (PRG-06)</span><span style="font-weight:700">882 completions</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:100%;background:var(--navy)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>New store team onboarding (PRG-01)</span><span style="font-weight:700">248 completions</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:28%;background:var(--blue)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>WMS &amp; DC operations (PRG-02)</span><span style="font-weight:700">164 completions</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:19%;background:var(--teal)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>Loyalty platform users (PRG-03)</span><span style="font-weight:700">112 completions</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:13%;background:var(--purple)"></div></div>
+        </div>
+        <div class="cbar-wrap">
+          <div class="cbar-label"><span>POPIA awareness (PRG-07)</span><span style="font-weight:700">75 completions</span></div>
+          <div class="cbar"><div class="cbar-fill" style="width:9%;background:var(--at)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="cb">
+        <div class="st">Critical roles unfilled &mdash; programme delivery risk</div>
+        <div class="card" style="border-left-color:var(--rt)">
+          <div class="card-hdr"><span class="card-title">Clinical AI Lead (new role &mdash; PRG-05, 06)</span><span class="badge bc">Critical</span></div>
+          <div class="card-sub">Clinical function at AI Maturity Level 1 with zero ML practitioners. 3 clinical AI use cases have no internal delivery capability. Board headcount approval required Aug 2026. Interim: SC data scientist seconded 1 Jul. Without this role, clinical AI transformation will not reach Level 2 by Dec 2026.</div>
+        </div>
+        <div class="card" style="border-left-color:var(--rt)">
+          <div class="card-hdr"><span class="card-title">Senior Infrastructure Engineer (PRG-08)</span><span class="badge bc">Critical &mdash; Offer 26 Jun</span></div>
+          <div class="card-sub">Infrastructure team at 95% utilisation. P1 incidents and change programme absorbing all capacity. Offer target 26 Jun. Without this hire, infrastructure programme cannot safely accelerate in H2 2026.</div>
+        </div>
+        <div class="card" style="border-left-color:var(--ot)">
+          <div class="card-hdr"><span class="card-title">Senior ML Engineers x2 (PRG-06)</span><span class="badge bh">High &mdash; Offer 15 Jul</span></div>
+          <div class="card-sub">Required for Demand Forecasting v2 deployment and Clinical AI programme. 4 candidates at assessment. Supply Chain ML engineer offer by 15 Jul. Clinical role linked to headcount Board approval Aug.</div>
+        </div>
+        <div class="card" style="border-left-color:var(--ot)">
+          <div class="card-hdr"><span class="card-title">Senior Analytics Engineers x2 (PRG-07)</span><span class="badge bh">High &mdash; Start Aug</span></div>
+          <div class="card-sub">Analytics team at 140% capacity &mdash; 18 data requests beyond 14-day SLA. Required for Data Governance programme data quality work and catalogue Phase 2. Advertising closed 5 Jul. Start Aug 2026.</div>
+        </div>
+      </div>
+
+      <div class="cb0">
+        <div class="st">Change fatigue &amp; adoption risk</div>
+        <div class="notice notice-a"><strong>8 concurrent transformation programmes</strong> affecting staff across retail, clinical, supply chain, finance, and technology. Risk of change fatigue is assessed as Medium. Key mitigations: phased rollout sequencing, clear communication from CEO, dedicated change management resources on PRG-01, 02, 03, and 05. Change fatigue index to be measured in Q3 employee pulse survey.</div>
+        <div class="stat-row" style="margin-top:10px"><span class="stat-label">Programmes with dedicated change manager</span><span class="stat-val v-g">4 of 8</span></div>
+        <div class="stat-row"><span class="stat-label">Stakeholder comms sent (H1)</span><span class="stat-val">28 updates</span></div>
+        <div class="stat-row"><span class="stat-label">Executive sponsor visibility score</span><span class="stat-val v-g">76%</span></div>
+        <div class="stat-row"><span class="stat-label">Resistance incidents logged</span><span class="stat-val v-a">3</span></div>
+        <div class="stat-row"><span class="stat-label">Next change health pulse survey</span><span class="stat-val">Aug 2026</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ════════════════════════════════════════
+     PANEL 7 — DECISIONS & ACTIONS
+═════════════════════════════════════════ -->
+<div class="panel" id="p7">
+
+  <p class="intro">Transformation portfolio decisions are items requiring formal ExCo, Board, or named executive sign-off before a programme can proceed. Delays in decisions directly translate to programme slippage and benefits shortfall. Portfolio actions are sourced from programme reviews, risk registers, dependency assessments, and ExCo decisions. The ExCo Programme Office tracks all actions to closure and escalates overdue critical items to the portfolio sponsor within 24 hours.</p>
+
+  <div class="mrow">
+    <div class="mc"><div class="ml">Portfolio Decisions Pending</div><div class="mv v-a">8</div><div class="ms">Awaiting sign-off</div></div>
+    <div class="mc"><div class="ml">Board-Level Decisions</div><div class="mv v-a">3</div><div class="ms">Sep 2026 ARC</div></div>
+    <div class="mc"><div class="ml">ExCo Decisions</div><div class="mv v-a">3</div><div class="ms">Due Jun&ndash;Jul 2026</div></div>
+    <div class="mc"><div class="ml">CTO / CIO Decisions</div><div class="mv v-r">2</div><div class="ms">Both overdue</div></div>
+    <div class="mc"><div class="ml">Open Portfolio Actions</div><div class="mv">32</div><div class="ms">All priorities</div></div>
+    <div class="mc"><div class="ml">Overdue Actions</div><div class="mv v-r">6</div><div class="ms">Past agreed date</div></div>
+  </div>
+
+  <!-- Decision cards -->
+  <div class="cb">
+    <div class="st">Active portfolio decisions &mdash; sorted by urgency</div>
+    <div class="card" style="border-left-color:var(--rt)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-001 &mdash; CTO: Azure GPU reservation for AI Demand Forecasting v2 (R620k p.a.)</span>
+        <span class="badge bc">CTO &mdash; Due 30 Jun</span>
+      </div>
+      <div class="card-sub">GPU cluster required for AI-013 (model complete, undeployable). CFO-approved business case. If signed 30 Jun: provisioning completes 15 Jul, AI-013 live 15 Aug, R800k annual value recovers. Each week of delay costs R15k in deferred value. <strong>Impact on PRG-06:</strong> Gate 1 dependency for AI programme H2 recovery plan. Escalated to CIO.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--rt)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-002 &mdash; CIO / CFO: Oracle DB renewal vs AWS RDS migration decision</span>
+        <span class="badge bc">CIO &mdash; Due 10 Jul</span>
+      </div>
+      <div class="card-sub">Oracle expires Aug 2026. AWS benchmarking completes 28 Jun. Options: (A) Oracle at R14.7M p.a., (B) AWS at R9M + R1.8M migration, (C) short-term renewal + strategic migration. CIO paper to CFO 30 Jun. TIC decision 10 Jul. Board notification if option B. <strong>Impact on PRG-08:</strong> Determines infrastructure migration scope and H2 budget.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--rt)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-003 &mdash; ExCo: Clinical IT programme replanning &mdash; revised H2 milestones</span>
+        <span class="badge bc">ExCo &mdash; 5 Jul</span>
+      </div>
+      <div class="card-sub">PRG-05 is 57% spent with only R2M of R18M H1 benefits realised. Head of Clinical and CIO to present revised H2 milestone plan at 5 Jul ExCo. Plan must show credible path to R16M H2 recovery or revised full-year target. Data quality fix (30 Jun), RxElite v4.6.1 (28 Jun), and Clinical Analytics v2 (31 Aug) are critical path items.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--ot)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-004 &mdash; Board: AI Ethics Framework approval (AIF-001)</span>
+        <span class="badge bh">Board &mdash; 18 Sep</span>
+      </div>
+      <div class="card-sub">Board mandate: no patient-facing AI in production without Board-approved ethics framework. DPO draft by 31 Jul, consultation Aug, Board presentation 18 Sep. Approval unlocks AI-015, 016, 017 (R2.7M value) in Q4 2026. <strong>Impact on PRG-05, 06:</strong> Gate 2 dependency for clinical AI transformation.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--ot)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-005 &mdash; Board: Clinical AI Lead headcount approval (~R900k p.a.)</span>
+        <span class="badge bh">Board &mdash; Aug 2026</span>
+      </div>
+      <div class="card-sub">New role not in current establishment. Clinical function at Level 1 AI maturity, zero ML practitioners. CDO headcount motivation for Aug Board. Interim secondment 1 Jul. Without this role: clinical AI transformation cannot reach Level 2 by Dec 2026 target. <strong>Impact on PRG-05, 06:</strong> Persistent delivery risk throughout H2.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--ot)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-006 &mdash; Board: DC1 core switch replacement capex (R1.4M)</span>
+        <span class="badge bh">Board &mdash; Sep 2026</span>
+      </div>
+      <div class="card-sub">DC1 switches reach Cisco EoS Aug 2026. Capex motivation to CFO by 10 Jul for Sep Board. Risk: unsupported network infrastructure from Aug if not approved. Infrastructure Refresh programme (PRG-08) cannot progress until this is resolved.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--at)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-007 &mdash; TIC: Model Risk Management Policy (MRM-001) approval</span>
+        <span class="badge bm">TIC &mdash; 15 Aug</span>
+      </div>
+      <div class="card-sub">MRM-001 required before Supplier Risk Scorer (AI-014) and future financial AI models can be approved for production. CDO to table at AI Steering Committee 20 Aug. <strong>Impact on PRG-06:</strong> Unblocks R420k AI-014 value and creates mandatory framework for all future model deployments.</div>
+    </div>
+    <div class="card" style="border-left-color:var(--at)">
+      <div class="card-hdr">
+        <span class="card-title">DEC-008 &mdash; TIC: SAP S/4HANA migration go/no-go (Oct 2026)</span>
+        <span class="badge bm">TIC / Board &mdash; Oct 2026</span>
+      </div>
+      <div class="card-sub">CAP-009 feasibility study completes Sep 2026. TIC to decide on R120M&ndash;R160M migration programme. Decision gates FY2027 transformation portfolio. Board briefing Nov 2026. Largest single investment decision in Group history if approved.</div>
+    </div>
+  </div>
+
+  <!-- RACI -->
+  <div class="cb">
+    <div class="st">Portfolio governance RACI &mdash; decision authority</div>
+    <div class="tw" style="margin-bottom:0">
+      <table class="raci-table">
+        <thead>
+          <tr>
+            <td class="raci-hdr" style="text-align:left;width:200px">Decision Type</td>
+            <td class="raci-hdr">CEO</td>
+            <td class="raci-hdr">CIO</td>
+            <td class="raci-hdr">CFO</td>
+            <td class="raci-hdr">CDO</td>
+            <td class="raci-hdr">TIC</td>
+            <td class="raci-hdr">Board</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="raci-lbl">Programme initiation (&gt;R5M)</td>
+            <td class="raci-b">C</td><td class="raci-b">C</td><td class="raci-g">A</td>
+            <td class="raci-b">C</td><td class="raci-g">R</td><td class="raci-g">A</td>
+          </tr>
+          <tr>
+            <td class="raci-lbl">Portfolio prioritisation</td>
+            <td class="raci-g">A</td><td class="raci-b">C</td><td class="raci-b">C</td>
+            <td class="raci-g">R</td><td class="raci-b">C</td><td class="raci-n">I</td>
+          </tr>
+          <tr>
+            <td class="raci-lbl">Benefit case approval</td>
+            <td class="raci-n">I</td><td class="raci-b">C</td><td class="raci-g">A</td>
+            <td class="raci-b">C</td><td class="raci-g">R</td><td class="raci-n">I</td>
+          </tr>
+          <tr>
+            <td class="raci-lbl">At-risk programme escalation</td>
+            <td class="raci-g">A</td><td class="raci-b">C</td><td class="raci-b">C</td>
+            <td class="raci-g">R</td><td class="raci-b">C</td><td class="raci-n">I</td>
+          </tr>
+          <tr>
+            <td class="raci-lbl">Programme pause / termination</td>
+            <td class="raci-g">A</td><td class="raci-b">C</td><td class="raci-g">A</td>
+            <td class="raci-b">C</td><td class="raci-g">R</td><td class="raci-n">I</td>
+          </tr>
+          <tr>
+            <td class="raci-lbl">Board / ARC portfolio reporting</td>
+            <td class="raci-g">A/R</td><td class="raci-b">C</td><td class="raci-b">C</td>
+            <td class="raci-g">R</td><td class="raci-b">C</td><td class="raci-n">I</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Actions register -->
+  <div class="cb0">
+    <div class="st">Portfolio actions register &mdash; June 2026 (critical and high items)</div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A01</div>
+      <div class="act-body">
+        <div class="act-title">Patient Master deduplication &mdash; confirm golden record by 30 Jun (PRG-05, 06 &mdash; DEP-01)</div>
+        <div class="act-desc">DGA-101 Informatica MDM deduplication run in final stage. CDO to confirm golden record publication by 30 Jun EOD. Clinical and AI programme teams standing by for 1 Jul data validation. Both programmes are schedule-gated on this deliverable. Every day late delays Clinical Analytics v2 and AI-015 by one equivalent day.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Due: 30 Jun</span><span>CDO / Dr. P. Govender</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A02</div>
+      <div class="act-body">
+        <div class="act-title">GPU infrastructure CTO decision (DEC-001 &mdash; PRG-06)</div>
+        <div class="act-desc">CTO to approve R620k p.a. Azure NC-series reservation by 30 Jun. Business case approved by CFO. If not approved by 30 Jun, AI-013 deployment target of 15 Aug is at risk. CIO to escalate to CEO if CTO decision not received by 30 Jun EOD. ExCo Programme Office to flag in 5 Jul ExCo review if still outstanding.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Due: 30 Jun</span><span>CTO / CIO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A03</div>
+      <div class="act-body">
+        <div class="act-title">Clinical IT programme replanning &mdash; revised H2 plan for 5 Jul ExCo (DEC-003 &mdash; PRG-05)</div>
+        <div class="act-desc">Head of Clinical and CIO to prepare revised H2 programme plan: updated milestone dates post-dedup, RxElite v4.6.1 estate rollout progress, Clinical Analytics v2 Aug go-live, and revised benefits forecast. To be presented as first agenda item at 5 Jul ExCo. CFO to co-sign revised benefits projection. ExCo to decide if full-year target needs revision.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Due: 5 Jul ExCo</span><span>Head of Clinical / CIO / CFO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A04</div>
+      <div class="act-body">
+        <div class="act-title">Oracle DB renewal options paper to CFO and ExCo (DEC-002 &mdash; PRG-08)</div>
+        <div class="act-desc">CIO to prepare options paper: Oracle renewal vs AWS RDS migration including 5-year NPV comparison, migration risk assessment, and recommended option. AWS benchmarking completes 28 Jun. Paper to CFO 30 Jun. TIC item 10 Jul. If migration recommended: Board notification required and PRG-08 scope update needed.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Decision: 10 Jul</span><span>CIO / CFO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A05</div>
+      <div class="act-body">
+        <div class="act-title">AI Ethics Framework (AIF-001) draft &mdash; issue for consultation by 31 Jul (DEC-004 &mdash; PRG-05, 06)</div>
+        <div class="act-desc">DPO leading AIF-001 draft with input from Clinical, Legal, HR, CTO, and UP AI ethics adviser. Draft must be with AI Steering Committee by 31 Jul for consultation. Board presentation 18 Sep. Approval unlocks 3 clinical AI use cases (R2.7M value) and allows PRG-05 clinical analytics to proceed without ethics gate restriction.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Draft: 31 Jul</span><span>DPO / CDO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A06</div>
+      <div class="act-body">
+        <div class="act-title">Clinical AI Lead headcount motivation for Aug Board (DEC-005 &mdash; PRG-05, 06)</div>
+        <div class="act-desc">CDO to prepare headcount motivation: role scope, salary (est. R900k p.a.), impact on clinical AI maturity, and risk if not approved. Interim: SC data scientist seconded from 1 Jul. Motion to be tabled at Aug Board through CEO. Without this role, clinical AI transformation programme has no internal delivery lead for H2 2026 and beyond.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Board: Aug 2026</span><span>CDO / CHRO / CEO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A07</div>
+      <div class="act-body">
+        <div class="act-title">DC1 switch replacement capex motivation to CFO (DEC-006 &mdash; PRG-08)</div>
+        <div class="act-desc">Cisco DC1 core switches reach EoS Aug 2026. Capex motivation (R1.4M estimated, Cisco quote requested) to CFO by 10 Jul for Sep Board approval. L. Mthembu leading technical scope. CTO to sign off on design before submission. Infrastructure Refresh programme scope update required once Board decision is known.</div>
+        <div class="act-meta"><span class="badge bh">High</span><span class="badge bm">Due: 10 Jul</span><span>CTO / L. Mthembu / CFO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A08</div>
+      <div class="act-body">
+        <div class="act-title">POPIA programme remediation plan to Information Regulator (PRG-07) &mdash; <span class="badge bc">Overdue</span></div>
+        <div class="act-desc">Was due 31 May 2026. DPO to submit formal remediation plan for REG-F01 (POS retention schedule), REG-F02 (cross-border transfer), and REG-F03 (loyalty re-consent) to Information Regulator by 15 Jul 2026. Delays increase regulatory risk. Board Privacy Committee Sep to be advised of plan status. Legal to review before submission.</div>
+        <div class="act-meta"><span class="badge bh">High</span><span class="badge bc">Overdue: 31 May</span><span>DPO / Legal</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A09</div>
+      <div class="act-body">
+        <div class="act-title">Senior Infrastructure Engineer hire &mdash; extend offer by 26 Jun (PRG-05, 08)</div>
+        <div class="act-desc">Infra team at 95% utilisation. 2 candidates at final stage. Offer target 26 Jun. Without this hire: P1 incident response capacity remains constrained and infrastructure programme cannot accelerate in H2. CHRO to confirm offer packages by COB today. CIO has approved salary band.</div>
+        <div class="act-meta"><span class="badge bc">Critical</span><span class="badge bm">Due: 26 Jun</span><span>CHRO / CIO</span></div>
+      </div>
+    </div>
+    <div class="act-row">
+      <div class="act-ref">PRT-A10</div>
+      <div class="act-body">
+        <div class="act-title">SAP S/4HANA feasibility findings &mdash; TIC briefing preparation (DEC-008 &mdash; PRG-08)</div>
+        <div class="act-desc">CAP-009 feasibility study completes Sep 2026. CIO and CTO to prepare go/no-go recommendation and investment paper for Oct TIC. If migration recommended: R120M&ndash;R160M programme to be included in FY2027 transformation portfolio submission. Board briefing Nov 2026. This would be the most significant investment decision in Group history.</div>
+        <div class="act-meta"><span class="badge bm">Medium</span><span class="badge bm">TIC: Oct 2026</span><span>CIO / CTO</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
